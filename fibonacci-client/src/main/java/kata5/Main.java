@@ -26,16 +26,19 @@ public class Main {
         }
     }
 
-    private static void showResponse(String route, HttpResponse<String> response) {
-        if(response.statusCode() /100 != 2) System.out.println("NGINX response " + response.statusCode());
-
-    }
-
     private static HttpRequest request(String route, int terms) {
         return HttpRequest.newBuilder(URI.create(address).resolve(route+"?n="+terms))
                 .timeout(Duration.ofSeconds(5))
                 .GET()
                 .build();
+    }
+
+    private static void showResponse(String route, HttpResponse<String> response) {
+        if(response.statusCode() /100 != 2) System.out.println("NGINX response " + response.statusCode());
+        else {
+            String node = response.headers().firstValue("X-Node").orElse("unknown");
+            System.out.println(route + " -> Node: " + node + " | Body: " + response.body());
+        }
     }
 
     private static HttpClient client() {
