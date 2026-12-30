@@ -44,10 +44,6 @@ public final class Webservice {
         config.routes.get("/health", this::health);
     }
 
-    private void health(Context context) {
-        context.result("OK");
-    }
-
     private void fibonacci(Context context) {
         int terms = Integer.parseInt(context.queryParam("n"));
         context.header("X-Node", id);
@@ -64,6 +60,25 @@ public final class Webservice {
             b += result[i];
         }
         return result;
+    }
+
+    private void health(Context context) {
+        context.result("OK");
+    }
+
+    private String json() {
+        return new Gson().toJson(Map.of(
+                "ID", id,
+                "Name", service,
+                "Address", host(),
+                "Port", port,
+                "Check", Map.of(
+                        "HTTP", healthUrl(),
+                        "Interval", "5s",
+                        "Timeout", "2s",
+                        "DeregisterCriticalServiceAfter", "10m"
+                )
+        ));
     }
 
     private void register() throws IOException, InterruptedException {
@@ -102,20 +117,5 @@ public final class Webservice {
 
     private String healthUrl() {
         return "http://" + host() + ":" + port + "/health";
-    }
-
-    private String json() {
-        return new Gson().toJson(Map.of(
-                "ID", id,
-                "Name", service,
-                "Address", host(),
-                "Port", port,
-                "Check", Map.of(
-                        "HTTP", healthUrl(),
-                        "Interval", "5s",
-                        "Timeout", "2s",
-                        "DeregisterCriticalServiceAfter", "10m"
-                )
-        ));
     }
 }
